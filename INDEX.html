@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #050505;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    text-align: center;
+    padding: 45px 15px;
+}
+
+h1 {
+    font-size: 34px;
+    margin-bottom: 8px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: #e6c94e;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.upload-box {
+    margin: 20px auto;
+}
+
+input {
+    display: block;
+    margin: 15px auto;
+    max-width: 100%;
+    color: white;
+}
+
+button {
+    background: #e6c94e;
+    color: black;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 10px;
+}
+
+button:hover {
+    background: white;
+}
+
+.screen {
+    width: 100%;
+    max-width: 850px;
+    margin: 25px auto;
+    background: #000;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 30px #222;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#status {
+    color: #aaa;
+    font-size: 12px;
+    margin: 15px;
+}
+
+@media(max-width: 600px) {
+    h1 {
+        font-size: 25px;
+    }
+
+    .screen {
+        padding: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>KALI GA UNNA URKEE CHESAA</h1>
+
+<p class="subtitle">
+    Let's do something unnecessary ✨
+</p>
+
+<div class="upload-box">
+
+    <input
+        type="file"
+        id="photoInput"
+        accept="image/*"
+    >
+
+    <button id="createBtn">
+        Create My Portrait
+    </button>
+
+</div>
+
+<div class="screen">
+
+    <canvas id="art"></canvas>
+
+</div>
+
+<p id="status">
+    Upload a photo to begin...
+</p>
+
+<script>
+
+const photoInput = document.getElementById("photoInput");
+const createBtn = document.getElementById("createBtn");
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+const statusText = document.getElementById("status");
+
+let uploadedImage = null;
+
+photoInput.addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const image = new Image();
+
+    image.onload = function() {
+        uploadedImage = image;
+        statusText.textContent = "Photo uploaded! Click Create My Portrait.";
+    };
+
+    image.src = URL.createObjectURL(file);
+
+});
+
+createBtn.addEventListener("click", function() {
+
+    if (!uploadedImage) {
+        alert("Please upload your photo first!");
+        return;
+    }
+
+    createPortrait();
+
+});
+
+function createPortrait() {
+
+    const image = uploadedImage;
+
+    const maxWidth = 850;
+    const cellWidth = 8;
+    const cellHeight = 12;
+
+    const ratio = image.height / image.width;
+
+    const width = maxWidth;
+    const height = Math.round(width * ratio);
+
+    const columns = Math.floor(width / cellWidth);
+    const rows = Math.floor(height / cellHeight);
+
+    const tempCanvas = document.createElement("canvas");
+
+    tempCanvas.width = columns;
+    tempCanvas.height = rows;
+
+    const tempCtx = tempCanvas.getContext("2d");
+
+    tempCtx.drawImage(image, 0, 0, columns, rows);
+
+    const pixels = tempCtx.getImageData(
+        0, 0, columns, rows
+    ).data;
+
+    canvas.width = columns * cellWidth;
+    canvas.height = rows * cellHeight;
+
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.font = "12px monospace";
+    ctx.textBaseline = "top";
+
+    const characters = "@#W$9876543210?!abc;:+=-,.";
+
+    let currentRow = 0;
+
+    statusText.textContent = "Creating your digital portrait...";
+
+    function animate() {
+
+        const endRow = Math.min(currentRow + 5, rows);
+
+        for (let y = currentRow; y < endRow; y++) {
+
+            for (let x = 0; x < columns; x++) {
+
+                const index = (y * columns + x) * 4;
+
+                const red = pixels[index];
+                const green = pixels[index + 1];
+                const blue = pixels[index + 2];
+
+                const brightness =
+                    0.299 * red +
+                    0.587 * green +
+                    0.114 * blue;
+
+                const charIndex = Math.floor(
+                    (brightness / 255) * (characters.length - 1)
+                );
+
+                const character = characters[charIndex];
+
+                ctx.fillStyle = `rgb(${brightness},${brightness},${brightness})`;
+
+                ctx.fillText(
+                    character,
+                    x * cellWidth,
+                    y * cellHeight
+                );
+
+            }
+        }
+
+        currentRow = endRow;
+
+        if (currentRow < rows) {
+
+            requestAnimationFrame(animate);
+
+        } else {
+
+            statusText.textContent = "Your portrait is ready! ✨";
+
+        }
+
+    }
+
+    animate();
+
+}
+
+</script>
+
+</body>
+</html>
